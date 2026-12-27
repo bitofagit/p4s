@@ -49,6 +49,8 @@ cd p4s
 
 Do **not** open nested stub folders such as `p-4s-8.5.26/` or `new-game-project/`. Those are old leftovers and are not the game.
 
+**Cube Armada** is a separate Godot project in `cube-armada/`. To play that game, import `cube-armada/project.godot` and click Play. Do not open the farm `project.godot` for Cube Armada.
+
 ### 3. First load (wait for import)
 
 The first time you open the project, Godot imports sprites and data. That can take a few minutes. Wait until the editor looks ready (no big “Importing…” progress blocking everything).
