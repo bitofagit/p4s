@@ -828,3 +828,4 @@ Cursor action log — one line per substantive change (newest at bottom). Append
 
 2026-12-27 — cube-armada: new nested Godot 4.6 project, 3D turn-based fleet combat inside a 10×10×10 Rubik cube with slice spin, mirror, portals, and wave cannon.
 2026-12-27 — cube-armada: Play-ready Godot setup, play.sh/play.bat launchers, README points Import at cube-armada/project.godot.
+2026-12-27 — cube-armada: imported in Godot, added main.tscn UID, kept res:// main scene so Project Manager/Play can open it.

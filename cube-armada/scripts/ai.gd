@@ -33,7 +33,6 @@ static func plan_turn(grid: CubeGrid) -> Array:
 
 
 static func _best_shot(grid: CubeGrid, id: int) -> Vector3i:
-	var s: Dictionary = grid.ships[id]
 	var best := Vector3i(-1, -1, -1)
 	var best_hp := 999
 	for foe in grid.living(CubeDefs.TEAM_PLAYER):
