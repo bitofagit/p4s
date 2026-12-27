@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keybooth — MacBook Autotune</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2314110e'/><text x='16' y='22' text-anchor='middle' font-size='16' fill='%23e2a14a'>K</text></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="stage">
+      <header class="top">
+        <div>
+          <p class="eyebrow">MacBook mic + speakers</p>
+          <h1>Keybooth</h1>
+        </div>
+        <p class="status" id="status">Press Start, allow the microphone, then sing.</p>
+      </header>
+
+      <main class="board">
+        <section class="hero">
+          <p class="now-label">Current key</p>
+          <h2 id="keyName">C Major</h2>
+          <p class="scale-notes" id="scaleNotes">C D E F G A B</p>
+
+          <div class="pitch-card">
+            <div>
+              <span>You sang</span>
+              <strong id="sungNote">—</strong>
+            </div>
+            <div class="arrow">→</div>
+            <div>
+              <span>Tuned to</span>
+              <strong id="tunedNote">—</strong>
+            </div>
+          </div>
+
+          <div class="meters">
+            <label>Mic <span class="bar"><span id="inMeter"></span></span></label>
+            <label>Out <span class="bar"><span id="outMeter"></span></span></label>
+          </div>
+
+          <div class="hero-actions">
+            <button id="startBtn" class="start">Start singing</button>
+            <button id="stopBtn" class="ghost" disabled>Stop</button>
+          </div>
+          <p class="hint" id="feedbackHint">Speakers mode keeps echo cancel, a noise gate, and a howl duck on so the MacBook mic and speakers can run together.</p>
+        </section>
+
+        <section class="panel">
+          <label class="field">
+            Key
+            <select id="keySelect"></select>
+          </label>
+
+          <div class="mods" id="modChips">
+            <span data-mod="shift">⇧ sharp</span>
+            <span data-mod="ctrl">⌃ minor</span>
+            <span data-mod="alt">⌥ random</span>
+          </div>
+
+          <div class="letters" id="letterPads">
+            <button data-letter="A">A</button>
+            <button data-letter="B">B</button>
+            <button data-letter="C">C</button>
+            <button data-letter="D">D</button>
+            <button data-letter="E">E</button>
+            <button data-letter="F">F</button>
+            <button data-letter="G">G</button>
+          </div>
+
+          <label class="field">Retune speed <input id="retune" type="range" min="0" max="1" step="0.01" value="0.72" /></label>
+          <label class="field">Correction <input id="amount" type="range" min="0" max="1" step="0.01" value="1" /></label>
+          <label class="field">Dry / wet <input id="mix" type="range" min="0" max="1" step="0.01" value="1" /></label>
+          <label class="field">Gate <input id="gate" type="range" min="0.004" max="0.08" step="0.001" value="0.02" /></label>
+          <label class="field">Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.78" /></label>
+
+          <label class="check"><input id="speakersMode" type="checkbox" checked /> Speakers mode (anti-feedback)</label>
+          <label class="check"><input id="bypass" type="checkbox" /> Bypass tuning, keep the safety chain</label>
+        </section>
+      </main>
+
+      <footer class="help">
+        <p><kbd>A</kbd>–<kbd>G</kbd> major &nbsp; <kbd>⇧</kbd> sharp &nbsp; <kbd>⌃</kbd> minor &nbsp; <kbd>⇧</kbd>+<kbd>⌃</kbd> sharp minor &nbsp; <kbd>⌥</kbd> random key from the long list</p>
+      </footer>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

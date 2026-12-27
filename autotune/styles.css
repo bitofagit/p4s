@@ -1,0 +1,196 @@
+:root {
+  --bg: #14110e;
+  --bg-2: #1d1814;
+  --ink: #f6efe4;
+  --muted: #b7aa9a;
+  --amber: #e2a14a;
+  --amber-2: #f0c27a;
+  --rose: #d27b84;
+  --teal: #7eb8b2;
+  --line: rgba(246, 239, 228, 0.12);
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(226, 161, 74, 0.18), transparent 50%),
+    radial-gradient(900px 400px at 100% 0%, rgba(126, 184, 178, 0.12), transparent 46%),
+    var(--bg);
+  color: var(--ink);
+}
+
+.stage {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 22px 40px;
+}
+
+.top, .hero-actions, .meters, .pitch-card, .mods, .letters, .help {
+  display: flex;
+  gap: 12px;
+}
+
+.top {
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+  font-size: 12px;
+}
+
+h1, h2 { margin: 0; font-weight: 650; }
+h1 { font-size: 42px; letter-spacing: -0.04em; }
+h2 { font-size: 56px; letter-spacing: -0.05em; }
+
+.status, .hint, .now-label, .scale-notes, .help, .field, .check {
+  color: var(--muted);
+}
+
+.status { max-width: 280px; text-align: right; margin: 0; }
+
+.board {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 18px;
+}
+
+.hero, .panel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent 40%), var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.now-label { margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; }
+.scale-notes { margin: 10px 0 22px; font-size: 18px; color: var(--amber-2); }
+
+.pitch-card {
+  align-items: center;
+  background: rgba(0,0,0,0.22);
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.pitch-card div { flex: 1; }
+.pitch-card span { display: block; font-size: 12px; color: var(--muted); }
+.pitch-card strong { font-size: 28px; }
+.arrow { flex: 0; color: var(--amber); font-size: 24px; }
+
+.meters { margin-bottom: 18px; }
+.meters label { flex: 1; display: grid; gap: 6px; font-size: 12px; }
+.bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #2a231c;
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--amber));
+}
+
+.hero-actions { margin-bottom: 12px; }
+
+button, select, input[type="range"] { font: inherit; }
+
+.start, .ghost, .letters button {
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.start {
+  background: var(--amber);
+  color: #1a130c;
+  padding: 12px 20px;
+  font-weight: 700;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 12px 18px;
+}
+
+button:disabled { opacity: 0.45; cursor: default; }
+
+.field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+select {
+  width: 100%;
+  background: #120f0d;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.mods span {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.mods span.on {
+  border-color: var(--amber);
+  color: var(--amber-2);
+}
+
+.letters { margin: 8px 0 18px; }
+.letters button {
+  flex: 1;
+  background: #2a231c;
+  color: var(--ink);
+  padding: 12px 0;
+  font-weight: 700;
+}
+.letters button.active { background: var(--amber); color: #1a130c; }
+
+.help {
+  margin-top: 18px;
+  justify-content: center;
+  text-align: center;
+}
+
+kbd {
+  background: #2a231c;
+  border-radius: 6px;
+  padding: 2px 6px;
+  color: var(--ink);
+}
+
+@media (max-width: 820px) {
+  .board, .top { grid-template-columns: 1fr; display: grid; }
+  .status { text-align: left; }
+  h2 { font-size: 42px; }
+}
