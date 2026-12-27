@@ -1,6 +1,6 @@
 # Keybooth — MacBook autotune
 
-Sing through the MacBook microphone and hear the tuned voice on the MacBook speakers. Speakers mode turns on browser echo cancellation, a noise gate, a limiter, and a howl duck so the speakers do not feed back into the mic.
+Sing through the MacBook microphone and hear the tuned voice on the MacBook speakers. Speakers mode turns on browser echo cancellation and a light gate so the speakers are less likely to feed back into the mic. The live path is kept short and boosted so singing stays loud and close to real time.
 
 ## Run
 

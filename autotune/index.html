@@ -44,7 +44,7 @@
             <button id="startBtn" class="start">Start singing</button>
             <button id="stopBtn" class="ghost" disabled>Stop</button>
           </div>
-          <p class="hint" id="feedbackHint">Speakers mode keeps echo cancel, a noise gate, and a howl duck on so the MacBook mic and speakers can run together.</p>
+          <p class="hint" id="feedbackHint">Speakers mode uses MacBook echo cancel and a light gate so the mic and speakers can run together with less delay.</p>
         </section>
 
         <section class="panel">
@@ -69,11 +69,11 @@
             <button data-letter="G">G</button>
           </div>
 
-          <label class="field">Retune speed <input id="retune" type="range" min="0" max="1" step="0.01" value="0.72" /></label>
+          <label class="field">Retune speed <input id="retune" type="range" min="0" max="1" step="0.01" value="0.82" /></label>
           <label class="field">Correction <input id="amount" type="range" min="0" max="1" step="0.01" value="1" /></label>
           <label class="field">Dry / wet <input id="mix" type="range" min="0" max="1" step="0.01" value="1" /></label>
-          <label class="field">Gate <input id="gate" type="range" min="0.004" max="0.08" step="0.001" value="0.02" /></label>
-          <label class="field">Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.78" /></label>
+          <label class="field">Gate <input id="gate" type="range" min="0.002" max="0.04" step="0.001" value="0.006" /></label>
+          <label class="field">Volume <input id="volume" type="range" min="0" max="1.4" step="0.01" value="1.15" /></label>
 
           <label class="check"><input id="speakersMode" type="checkbox" checked /> Speakers mode (anti-feedback)</label>
           <label class="check"><input id="bypass" type="checkbox" /> Bypass tuning, keep the safety chain</label>

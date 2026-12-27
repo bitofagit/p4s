@@ -826,3 +826,4 @@ Cursor action log — one line per substantive change (newest at bottom). Append
 2026-07-14 — Release v0.9.5.27: flora LOD atlases/vector far zoom, 4-tier graphics presets + VFX toggles, mobile Vulkan renderer, tile inspector death-log format fix; v0.9.5.26 tag retained.
 2026-07-14 — README.md: beginner install guide (Godot 4.6 Stable, Import project.godot, F5 play, releases links, troubleshooting).
 2026-12-27 — autotune/: added Keybooth browser autotune for MacBook mic+speakers, A–G key shortcuts, and an 804-key dropdown.
+2026-12-27 — autotune/: cut live delay, raised quiet-mic level, removed muffling low-pass, and resumed AudioContext so speakers playback actually starts.

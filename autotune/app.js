@@ -105,14 +105,16 @@ async function start() {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
       echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: false,
+      noiseSuppression: false,
+      autoGainControl: true,
       channelCount: 1,
+      latency: 0.01,
     },
     video: false,
   });
 
-  const ctx = new AudioContext({ latencyHint: "interactive" });
+  const ctx = new AudioContext({ latencyHint: "interactive", sampleRate: 48000 });
+  if (ctx.state === "suspended") await ctx.resume();
   await ctx.audioWorklet.addModule("pitch-worklet.js");
   const source = ctx.createMediaStreamSource(stream);
   const node = new AudioWorkletNode(ctx, "autotune-processor", {
@@ -138,8 +140,8 @@ async function start() {
       els.sungNote.textContent = "—";
       els.tunedNote.textContent = "—";
     }
-    if (data.howl > 0.4) {
-      els.feedbackHint.textContent = "Howl duck kicked in. Sing closer to the mic or lower the volume a little.";
+    if (data.inRms > 0.01 && data.outRms < 0.01) {
+      els.feedbackHint.textContent = "Mic is hearing you, but the speakers are still quiet. Raise Volume.";
     }
   };
 
@@ -166,6 +168,7 @@ function stop() {
   setMeter(els.inMeter, 0);
   setMeter(els.outMeter, 0);
   els.status.textContent = "Stopped. Press Start when you want to sing again.";
+  els.feedbackHint.textContent = "Speakers mode uses MacBook echo cancel and a light gate so the mic and speakers can run together with less delay.";
 }
 
 function handleLetter(letter, { sharp, minor, source }) {

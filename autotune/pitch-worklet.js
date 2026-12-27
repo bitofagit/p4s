@@ -1,24 +1,26 @@
-/* AudioWorklet: YIN pitch detect, scale snap, delay-line shift, gate, howl duck. */
+/* Low-latency autotune: fast YIN, short delay-line shift, makeup gain, soft gate. */
 
 class AutotuneProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
     this.mask = [true, true, true, true, true, true, true, true, true, true, true, true];
-    this.retune = 0.55;
+    this.retune = 0.78;
     this.amount = 1;
-    this.gate = 0.018;
+    this.gate = 0.006;
     this.mix = 1;
     this.speakersMode = true;
     this.bypass = false;
 
     this.decim = 4;
     this.analysisRate = sampleRate / this.decim;
-    this.analysisSize = 1024;
+    this.analysisSize = 512;
     this.analysis = new Float32Array(this.analysisSize);
+    this.windowed = new Float32Array(this.analysisSize);
+    this.yin = new Float32Array(this.analysisSize >> 1);
     this.analysisWrite = 0;
     this.decimAcc = 0;
     this.decimCount = 0;
-    this.hop = 256;
+    this.hop = 64;
     this.hopCount = 0;
 
     this.detectedHz = 0;
@@ -26,31 +28,27 @@ class AutotuneProcessor extends AudioWorkletProcessor {
     this.targetHz = 0;
     this.ratio = 1;
     this.smoothRatio = 1;
-    this.env = 0;
-    this.howl = 0;
-    this.stableHz = 0;
-    this.stableCount = 0;
-    this.outRms = 0;
+    this.env = 1;
+    this.makeup = 2.4;
     this.inRms = 0;
-    this.prevInRms = 0;
+    this.outRms = 0;
+    this.smoothIn = 0.02;
 
-    this.shiftSize = 1 << 15;
+    this.shiftSize = 1 << 14;
     this.shiftMask = this.shiftSize - 1;
     this.shiftBuf = new Float32Array(this.shiftSize);
     this.shiftWrite = 0;
-    this.targetDelay = Math.round(sampleRate * 0.04);
-    this.minDelay = Math.round(sampleRate * 0.012);
-    this.maxDelay = Math.round(sampleRate * 0.08);
-    this.fadeLen = Math.round(sampleRate * 0.012);
+    this.targetDelay = Math.round(sampleRate * 0.008);
+    this.minDelay = Math.round(sampleRate * 0.003);
+    this.maxDelay = Math.round(sampleRate * 0.018);
+    this.fadeLen = Math.round(sampleRate * 0.006);
     this.readPos = (this.shiftSize - this.targetDelay) & this.shiftMask;
     this.readPos2 = this.readPos;
     this.fading = false;
     this.fade = 0;
-    this.delay = this.targetDelay;
 
     this.hpX = 0;
     this.hpY = 0;
-    this.lpY = 0;
     this.reportCountdown = 0;
 
     this.port.onmessage = (event) => {
@@ -72,13 +70,12 @@ class AutotuneProcessor extends AudioWorkletProcessor {
   }
 
   currentDelay(readPos) {
-    return (this.shiftWrite - readPos + this.shiftSize) & this.shiftMask;
+    return (this.shiftWrite - readPos + this.shiftSize) % this.shiftSize;
   }
 
   yinDetect(buffer, rate, threshold) {
-    const n = buffer.length;
-    const half = n >> 1;
-    const yin = new Float32Array(half);
+    const half = this.yin.length;
+    const yin = this.yin;
     for (let tau = 1; tau < half; tau++) {
       let sum = 0;
       for (let i = 0; i < half; i++) {
@@ -106,7 +103,7 @@ class AutotuneProcessor extends AudioWorkletProcessor {
       for (let tau = 3; tau < half; tau++) {
         if (yin[tau] < yin[minTau]) minTau = tau;
       }
-      if (yin[minTau] > 0.45) return { hz: 0, confidence: 0 };
+      if (yin[minTau] > 0.5) return { hz: 0, confidence: 0 };
       tauEst = minTau;
     }
     let betterTau = tauEst;
@@ -166,7 +163,8 @@ class AutotuneProcessor extends AudioWorkletProcessor {
       const next = this.readShift(this.readPos2);
       this.readPos2 = this.wrapRead(this.readPos2 + ratio);
       const t = this.fade / this.fadeLen;
-      out = out * (1 - t) + next * t;
+      const w = 0.5 - 0.5 * Math.cos(Math.PI * t);
+      out = out * (1 - w) + next * w;
       this.fade++;
       if (this.fade >= this.fadeLen) {
         this.readPos = this.readPos2;
@@ -185,20 +183,18 @@ class AutotuneProcessor extends AudioWorkletProcessor {
       return true;
     }
 
-    const gate = this.speakersMode ? Math.max(this.gate, 0.022) : this.gate;
+    const gate = this.speakersMode ? Math.max(this.gate, 0.005) : this.gate;
     let inAcc = 0;
     let outAcc = 0;
 
     for (let i = 0; i < input.length; i++) {
       let x = input[i];
 
-      // High-pass ~90 Hz, then gentle low-pass to keep speaker hiss down.
-      const hp = 0.995 * (this.hpY + x - this.hpX);
+      // Light high-pass only. The old low-pass was muffling and quieting the voice.
+      const hp = 0.992 * (this.hpY + x - this.hpX);
       this.hpX = x;
       this.hpY = hp;
-      this.lpY += 0.35 * (hp - this.lpY);
-      x = this.lpY;
-
+      x = hp;
       inAcc += x * x;
 
       this.decimAcc += x;
@@ -211,17 +207,16 @@ class AutotuneProcessor extends AudioWorkletProcessor {
         this.hopCount++;
         if (this.hopCount >= this.hop) {
           this.hopCount = 0;
-          const windowed = new Float32Array(this.analysisSize);
           for (let k = 0; k < this.analysisSize; k++) {
-            windowed[k] = this.analysis[(this.analysisWrite + k) % this.analysisSize];
+            this.windowed[k] = this.analysis[(this.analysisWrite + k) % this.analysisSize];
           }
-          const det = this.yinDetect(windowed, this.analysisRate, 0.14);
+          const det = this.yinDetect(this.windowed, this.analysisRate, 0.15);
           this.detectedHz = det.hz;
           this.confidence = det.confidence;
-          if (det.hz > 0 && det.confidence > 0.55) {
+          if (det.hz > 0 && det.confidence > 0.5) {
             this.targetHz = this.nearestScaleHz(det.hz);
             const rawRatio = this.targetHz / det.hz;
-            const limited = Math.max(0.84, Math.min(1.19, rawRatio));
+            const limited = Math.max(0.89, Math.min(1.12, rawRatio));
             this.ratio = 1 + (limited - 1) * this.amount;
           } else {
             this.targetHz = 0;
@@ -230,40 +225,30 @@ class AutotuneProcessor extends AudioWorkletProcessor {
         }
       }
 
-      const retuneCoeff = 0.02 + this.retune * 0.35;
+      const retuneCoeff = 0.04 + this.retune * 0.4;
       this.smoothRatio += (this.ratio - this.smoothRatio) * retuneCoeff;
 
-      const voiced = this.confidence > 0.55 && this.detectedHz > 0;
+      const voiced = this.confidence > 0.5 && this.detectedHz > 0;
       const shifted = this.bypass ? x : this.shiftSample(x, voiced ? this.smoothRatio : 1);
-      const dryDelay = this.readShift((this.shiftWrite - this.delay + this.shiftSize) & this.shiftMask);
-      let y = this.bypass ? x : dryDelay * (1 - this.mix) + shifted * this.mix;
+      const dry = this.bypass ? x : this.readShift((this.shiftWrite - this.targetDelay + this.shiftSize) & this.shiftMask);
+      let y = this.bypass ? x : dry * (1 - this.mix) + shifted * this.mix;
 
       const absx = Math.abs(x);
-      if (absx > gate) this.env += (1 - this.env) * 0.08;
-      else this.env += (0 - this.env) * (this.speakersMode ? 0.04 : 0.02);
+      if (absx > gate) this.env += (1 - this.env) * 0.2;
+      else this.env += ((this.speakersMode ? 0.04 : 0.18) - this.env) * 0.03;
       y *= this.env;
 
-      if (this.speakersMode) {
-        // Duck only a runaway loop: rising energy with a locked, non-vocal peak.
-        const rising = this.inRms > 0.12 && this.outRms > 0.12 && this.inRms > this.prevInRms * 1.08;
-        if (voiced && Math.abs(this.detectedHz - this.stableHz) < 0.8) this.stableCount++;
-        else {
-          this.stableHz = this.detectedHz;
-          this.stableCount = 0;
-        }
-        const howling = rising && this.stableCount > 140 && this.detectedHz > 700;
-        this.howl += ((howling ? 1 : 0) - this.howl) * 0.08;
-        y *= 1 - this.howl * 0.9;
-        y *= 0.86;
-      }
+      this.smoothIn += (this.inRms - this.smoothIn) * 0.002;
+      const wanted = Math.max(1.0, Math.min(7.5, 0.24 / Math.max(this.smoothIn, 0.012)));
+      this.makeup += (wanted - this.makeup) * 0.0015;
+      y *= this.makeup;
 
-      // Soft clip / limiter so a spike cannot run away into the speakers.
-      y = Math.tanh(y * 1.15) * 0.92;
+      // Keep speakers from running away, but leave the voice loud.
+      y = Math.tanh(y * 0.95) * 0.98;
       output[i] = y;
       outAcc += y * y;
     }
 
-    this.prevInRms = this.inRms;
     this.inRms = Math.sqrt(inAcc / input.length);
     this.outRms = Math.sqrt(outAcc / output.length);
 
@@ -276,8 +261,8 @@ class AutotuneProcessor extends AudioWorkletProcessor {
         confidence: this.confidence,
         inRms: this.inRms,
         outRms: this.outRms,
-        howl: this.howl,
         env: this.env,
+        makeup: this.makeup,
       });
     }
     return true;
