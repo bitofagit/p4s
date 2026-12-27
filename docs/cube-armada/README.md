@@ -2,14 +2,14 @@
 
 Turn-based 3D fleet combat **inside** a giant 10×10×10 Rubik cube. Godot 4.6.
 
-This folder is a **separate** Godot project from Permaculture 4 Squares at the repo root.
+This folder is a standalone Godot project. It is not part of Permaculture 4 Squares.
 
 ## Click Play in Godot
 
 1. Install [Godot 4.6](https://godotengine.org/download) (standard editor, not .NET).
 2. Open Godot.
 3. Click **Import**.
-4. Choose **`cube-armada/project.godot`** — not the farm `project.godot` at the repo root.
+4. Choose **`docs/cube-armada/project.godot`**.
 5. Click **Import & Edit**.
 6. Click the **Play** button (▶) at the top-right, or press **F5**.
 
