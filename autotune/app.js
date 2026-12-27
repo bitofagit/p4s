@@ -99,21 +99,33 @@ function sendParams() {
   if (audio.gain) audio.gain.gain.value = Number(els.volume.value);
 }
 
+async function openMacMic() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error("This browser cannot use the microphone. Open the page from localhost in Safari or Chrome.");
+  }
+  const attempts = [
+    { echoCancellation: true, autoGainControl: true, noiseSuppression: false },
+    { echoCancellation: true, autoGainControl: true },
+    true,
+  ];
+  let lastError = null;
+  for (const audio of attempts) {
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio, video: false });
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
+
 async function start() {
   if (audio) return;
   els.status.textContent = "Asking for the MacBook microphone…";
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      echoCancellation: true,
-      noiseSuppression: false,
-      autoGainControl: true,
-      channelCount: 1,
-      latency: 0.01,
-    },
-    video: false,
-  });
+  const stream = await openMacMic();
 
-  const ctx = new AudioContext({ latencyHint: "interactive", sampleRate: 48000 });
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AudioCtx({ latencyHint: "interactive" });
   if (ctx.state === "suspended") await ctx.resume();
   await ctx.audioWorklet.addModule("pitch-worklet.js");
   const source = ctx.createMediaStreamSource(stream);

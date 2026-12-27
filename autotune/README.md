@@ -1,16 +1,25 @@
 # Keybooth — MacBook autotune
 
-Sing through the MacBook microphone and hear the tuned voice on the MacBook speakers. Speakers mode turns on browser echo cancellation and a light gate so the speakers are less likely to feed back into the mic. The live path is kept short and boosted so singing stays loud and close to real time.
+Sing through the MacBook microphone and hear the tuned voice on the MacBook speakers. Speakers mode turns on browser echo cancellation and a light gate so the speakers are less likely to feed back into the mic.
 
-## Run
+## Run on a MacBook
 
-Microphone access needs `localhost` or HTTPS. From this folder:
+Microphone access needs `localhost` or HTTPS. The page has to be served on **your** Mac, not opened as a file.
+
+1. Open Terminal.
+2. Go to this `autotune` folder.
+3. Run:
 
 ```bash
-python3 -m http.server 8765 --bind 127.0.0.1
+chmod +x start-mac.command
+./start-mac.command
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765) in Safari or Chrome, press **Start singing**, and allow the microphone.
+Or double-click `start-mac.command` in Finder.
+
+Safari or Chrome should open [http://127.0.0.1:8765](http://127.0.0.1:8765). Press **Start singing**, allow the microphone, then sing.
+
+If macOS asks whether Terminal or the browser can use the microphone, allow it. In Safari: Settings → Websites → Microphone → allow for localhost.
 
 ## Keys
 
